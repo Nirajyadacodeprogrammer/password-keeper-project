@@ -1,0 +1,60 @@
+let passwords = JSON.parse(localStorage.getItem('vault')) || [];
+
+function render() {
+    const list = document.getElementById('password-list');
+    list.innerHTML = '';
+    passwords.forEach((entry, index) => {
+        list.innerHTML += `
+            <tr>
+                <td>${entry.site}</td>
+                <td>••••••••</td>
+                <td>
+                    <button class="btn-edit" onclick="editEntry(${index})">Edit</button>
+                    <button class="btn-delete" onclick="deleteEntry(${index})">Delete</button>
+                </td>
+            </tr>`;
+    });
+}
+
+function handleSave() {
+    const site = document.getElementById('site-name').value;
+    const pass = document.getElementById('site-password').value;
+    const id = document.getElementById('entry-id').value;
+
+    if (id === "") {
+        // Create
+        passwords.push({ site, pass });
+    } else {
+        // Update
+        passwords[id] = { site, pass };
+        document.getElementById('entry-id').value = "";
+    }
+    
+    localStorage.setItem('vault', JSON.stringify(passwords));
+    clearInputs();
+    render();
+}
+
+function deleteEntry(index) {
+    // Delete
+    passwords.splice(index, 1);
+    localStorage.setItem('vault', JSON.stringify(passwords));
+    render();
+}
+
+function editEntry(index) {
+    // Read/Update Preparation
+    const entry = passwords[index];
+    document.getElementById('site-name').value = entry.site;
+    document.getElementById('site-password').value = entry.pass;
+    document.getElementById('entry-id').value = index;
+    document.getElementById('save-btn').innerText = "Update Entry";
+}
+
+function clearInputs() {
+    document.getElementById('site-name').value = "";
+    document.getElementById('site-password').value = "";
+    document.getElementById('save-btn').innerText = "Save Entry";
+}
+
+render(); // Initial load
